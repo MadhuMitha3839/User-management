@@ -1,0 +1,116 @@
+<div class="dashboard-container">
+  <!-- Header Section -->
+  <div class="dashboard-header">
+    <div class="header-title">
+      <h1>
+        <mat-icon>dashboard</mat-icon>
+        User Management Dashboard
+      </h1>
+      <p>Manage users with full CRUD operations</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="addUser()" class="add-user-btn">
+      <mat-icon>person_add</mat-icon>
+      Add New User
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="loading$ | async">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Users Table -->
+  <mat-card class="table-card" *ngIf="!(loading$ | async)">
+    <mat-table [dataSource]="users$ | async" class="users-table">
+
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-icon>tag</mat-icon>
+          ID
+        </th>
+        <td mat-cell *matCellDef="let user">{{ user.id }}</td>
+      </ng-container>
+
+      <!-- Username Column -->
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-icon>person</mat-icon>
+          Username
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="user-info">
+            <strong>{{ user.username }}</strong>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Email Column -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-icon>email</mat-icon>
+          Email
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <span class="email">{{ user.email }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Job Role Column -->
+      <ng-container matColumnDef="jobRole">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-icon>work</mat-icon>
+          Job Role
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <span class="job-role" [class]="'role-' + user.jobRole">
+            {{ getJobRoleDisplayName(user.jobRole) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-icon>settings</mat-icon>
+          Actions
+        </th>
+        <td mat-cell *matCellDef="let user">
+          <div class="action-buttons">
+            <button 
+              mat-icon-button 
+              color="primary" 
+              (click)="editUser(user)"
+              matTooltip="Edit User">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button 
+              mat-icon-button 
+              color="warn" 
+              (click)="deleteUser(user)"
+              matTooltip="Delete User">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Table Header and Rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+          class="table-row"></tr>
+    </mat-table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="(users$ | async)?.length === 0">
+      <mat-icon>people_outline</mat-icon>
+      <h3>No Users Found</h3>
+      <p>Get started by adding your first user</p>
+      <button mat-raised-button color="primary" (click)="addUser()">
+        <mat-icon>person_add</mat-icon>
+        Add First User
+      </button>
+    </div>
+  </mat-card>
+</div>
